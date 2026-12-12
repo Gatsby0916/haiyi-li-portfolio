@@ -53,7 +53,7 @@ type Language = keyof typeof translations;
 // ─── ZH overrides ────────────────────────────────────────────────────────────
 
 const aboutTextZh =
-  '我对三维高斯渲染、应用数学和人机交互感兴趣。';
+  '我将入读哈佛大学计算科学与工程（CSE）理学硕士项目。我的研究兴趣包括三维高斯渲染、应用数学和人机交互。';
 
 const educationZh: Record<string, Partial<Education>> = {
   harvard: { institution: '哈佛大学', degree: '计算科学与工程硕士', period: '2027 年秋 →' },
@@ -149,7 +149,7 @@ export default function App() {
           isZh={isZh}
           heroPill={t.heroPill}
           heroTagline={t.heroTagline}
-          aboutContent={isZh ? aboutTextZh : personalInfo.about}
+          aboutContent={isZh ? aboutTextZh : `${personalInfo.programIntro} ${personalInfo.about}`}
         />
 
         <Section id="news" label={t.sections.news}>

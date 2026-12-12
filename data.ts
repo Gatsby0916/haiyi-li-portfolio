@@ -13,6 +13,7 @@ export const personalInfo = {
   googleScholar: "https://scholar.google.com/citations?user=ygecZooAAAAJ&hl=en",
   orcid: "https://orcid.org/0009-0004-6914-8457",
   huggingface: "https://huggingface.co/Gatsby0916",
+  programIntro: "I’m joining Harvard’s Master of Science program in Computational Science and Engineering (CSE).",
   about: `My interests include 3D Gaussian Splatting, applied mathematics, and human–AI interaction.`
 };
 
