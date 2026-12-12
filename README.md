@@ -31,16 +31,16 @@ Chinese translations for structured data live in `educationZh`, `experienceZh`, 
 |---|---|
 | Framework | React 19 + TypeScript |
 | Build | Vite 6 |
-| Styling | Tailwind CSS (CDN) + custom CSS in `index.css` |
+| Styling | Tailwind CSS (PostCSS) + custom CSS in `index.css` |
 | Animations | Framer Motion |
 | Fonts | Playfair Display · Inter · JetBrains Mono |
 | Deployment | GitHub Pages (`gh-pages` branch) |
 
 ## Design
 
-Dark cinematic academic aesthetic — `#0a0a0a` background, Harvard Crimson `#A51C30` accents, three-font typographic hierarchy. Visual effects: film-grain noise overlay, mouse-tracking spotlight, slow-drifting ambient orbs, crimson scroll-progress line, pulsing status dot, scroll-triggered section animations.
+Dark academic layout with crimson accents and an interactive trefoil drawn on a canvas. Drag to rotate and click to pause. The animation respects reduced motion and stops offscreen.
 
-Full design system and architecture reference: [`docs/superpowers/specs/2026-06-22-academic-portfolio-redesign.md`](docs/superpowers/specs/2026-06-22-academic-portfolio-redesign.md)
+Original design brief (June 2026): [`docs/superpowers/specs/2026-06-22-academic-portfolio-redesign.md`](docs/superpowers/specs/2026-06-22-academic-portfolio-redesign.md)
 
 ## Environment
 

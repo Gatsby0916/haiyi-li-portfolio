@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import Nav from './components/Nav';
-import Hero from './components/Hero';
+import Hero, { ContactLinks } from './components/Hero';
 import Section from './components/Section';
 import PublicationEntry from './components/PublicationCard';
 import Timeline from './components/Timeline';
 import News from './components/News';
-import { GitHubIcon, LinkedInIcon, GoogleScholarIcon, OrcidIcon, HuggingFaceIcon } from './components/Icons';
+import { MotionConfig } from 'framer-motion';
 import { personalInfo, publications, education, experience, awards, skills, news } from './data';
 import { Education, Experience, Award, NewsItem } from './types';
 
@@ -14,7 +14,7 @@ import { Education, Experience, Award, NewsItem } from './types';
 const translations = {
   en: {
     heroPill: 'Academic Portfolio',
-    heroTagline: 'Gap year traveling the world · M.S. Computational Science and Engineering, Harvard University, from Fall 2027',
+    heroTagline: ['Gap Year Traveling the World', 'Harvard Student'],
     nav: {
       about: 'About',
       news: 'News',
@@ -31,7 +31,7 @@ const translations = {
   },
   zh: {
     heroPill: '学术主页',
-    heroTagline: 'Gap year 环球旅行中 · 2027 年秋季入读哈佛大学计算科学与工程硕士',
+    heroTagline: ['间隔年环球旅行中', '哈佛大学学生'],
     nav: {
       about: '关于我',
       news: '动态',
@@ -53,10 +53,10 @@ type Language = keyof typeof translations;
 // ─── ZH overrides ────────────────────────────────────────────────────────────
 
 const aboutTextZh =
-  '我目前正处于 gap year，在环球旅行中，将于 2027 年秋季回到哈佛大学攻读计算科学与工程硕士。本科曾就读于阿德莱德大学数学科学荣誉学士项目及中国海洋大学数学与应用数学专业。我的研究兴趣位于应用分析与偏微分方程、数值方法、计算机图形学、三维高斯点渲染以及数据驱动的人机协作交互的交汇处。我的目标是构建在数学上可靠、稳定且可解释的模型，用于真实世界中的不确定性建模。';
+  '我对三维高斯渲染、应用数学和人机交互感兴趣。';
 
 const educationZh: Record<string, Partial<Education>> = {
-  harvard: { institution: '哈佛大学', degree: '计算科学与工程硕士', ranking: 'gap year 后于 2027 年秋季入学', period: '2027 年秋 →' },
+  harvard: { institution: '哈佛大学', degree: '计算科学与工程硕士', period: '2027 年秋 →' },
   adelaide: { institution: '阿德莱德大学', degree: '数学科学荣誉学士学位', ranking: '年级排名第 1' },
   ocean: { institution: '中国海洋大学', degree: '数学与应用数学专业', ranking: '专业排名前 1%' },
 };
@@ -104,32 +104,11 @@ const newsZh: Record<string, Partial<NewsItem>> = {
 
 // ─── App ─────────────────────────────────────────────────────────────────────
 
-const ALL_SKILLS = [
-  ...skills.programming,
-  'SEPARATOR',
-  ...skills.stack,
-  'SEPARATOR',
-  ...skills.viz,
-];
-
 export default function App() {
   const [language, setLanguage] = useState<Language>('en');
-  const [spotlight, setSpotlight] = useState({ x: -9999, y: -9999 });
-  const [scrollProgress, setScrollProgress] = useState(0);
-
   useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => setSpotlight({ x: e.clientX, y: e.clientY });
-    const onScroll = () => {
-      const el = document.documentElement;
-      setScrollProgress(el.scrollTop / (el.scrollHeight - el.clientHeight) || 0);
-    };
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, []);
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  }, [language]);
   const t = translations[language];
   const isZh = language === 'zh';
 
@@ -158,122 +137,54 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      {/* Scroll progress line */}
-      <div
-        className="fixed top-0 left-0 h-[2px] z-[10000] pointer-events-none"
-        style={{ width: `${scrollProgress * 100}%`, background: '#A51C30', transition: 'width 80ms linear' }}
-        aria-hidden="true"
-      />
-
-      {/* Ambient orbs */}
-      <div className="orb orb-1" aria-hidden="true" />
-      <div className="orb orb-2" aria-hidden="true" />
-      <div className="orb orb-3" aria-hidden="true" />
-
-      {/* Film-grain noise overlay */}
-      <div className="noise-overlay" aria-hidden="true" />
-
-      {/* Photographer spotlight — follows cursor */}
-      <div
-        className="fixed inset-0 pointer-events-none z-[9998]"
-        aria-hidden="true"
-        style={{
-          background: `radial-gradient(360px circle at ${spotlight.x}px ${spotlight.y}px, rgba(255,255,255,0.13), transparent 80%)`
-        }}
-      />
-
+    <MotionConfig reducedMotion="user">
       <Nav
         language={language}
         onToggleLanguage={() => setLanguage(l => l === 'en' ? 'zh' : 'en')}
         navItems={navItems}
       />
 
-      <Hero
-        heroPill={t.heroPill}
-        heroTagline={t.heroTagline}
-        aboutContent={isZh ? aboutTextZh : personalInfo.about}
-        email={personalInfo.email}
-        github={personalInfo.github}
-        linkedin={personalInfo.linkedin}
-        googleScholar={personalInfo.googleScholar}
-        orcid={personalInfo.orcid}
-        huggingface={personalInfo.huggingface}
-      />
-
-      <Section id="news" label={t.sections.news}>
-        <News items={localizedNews} language={language} />
-      </Section>
-
-      <Section id="publications" label={t.sections.research}>
-        <div>
-          {publications.map((pub, i) => (
-            <PublicationEntry key={pub.id} pub={pub} index={i} />
-          ))}
-        </div>
-      </Section>
-
-      <Section id="background" label={t.sections.background}>
-        <Timeline
-          education={localizedEducation}
-          experience={localizedExperience}
-          awards={localizedAwards}
+      <main>
+        <Hero
+          isZh={isZh}
+          heroPill={t.heroPill}
+          heroTagline={t.heroTagline}
+          aboutContent={isZh ? aboutTextZh : personalInfo.about}
         />
-      </Section>
 
-      <Section id="skills" label={t.sections.skills}>
-        <div className="flex flex-wrap items-center gap-2.5">
-          {ALL_SKILLS.map((item, i) =>
-            item === 'SEPARATOR' ? (
-              <span key={`sep-${i}`} className="text-white/20 text-base mx-2 select-none">—</span>
-            ) : (
-              <span
-                key={item}
-                className="font-sans text-sm font-medium text-white/55 border border-white/10 bg-white/[0.03] px-4 py-1.5 rounded-sm cursor-default transition-all duration-200 hover:text-white/85 hover:border-white/25 hover:bg-white/[0.07]"
-              >
-                {item}
-              </span>
-            )
-          )}
-        </div>
-      </Section>
+        <Section id="news" label={t.sections.news}>
+          <News items={localizedNews} language={language} />
+        </Section>
 
-      <footer className="border-t border-white/8 py-10">
-        <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-mono text-xs text-white/25">
-            © 2026 Haiyi Li
-          </p>
-          <div className="flex items-center gap-5">
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className="font-mono text-xs text-white/25 hover:text-white/55 transition-colors"
-            >
-              {personalInfo.email}
-            </a>
-            <span className="text-white/10 select-none">|</span>
-            <a href={personalInfo.github} target="_blank" rel="noreferrer" title="GitHub"
-              className="text-white/25 hover:text-white/60 transition-colors">
-              <GitHubIcon className="w-4 h-4" />
-            </a>
-            <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" title="LinkedIn"
-              className="text-white/25 hover:text-white/60 transition-colors">
-              <LinkedInIcon className="w-4 h-4" />
-            </a>
-            <a href={personalInfo.googleScholar} target="_blank" rel="noreferrer" title="Google Scholar"
-              className="text-white/25 hover:text-white/60 transition-colors">
-              <GoogleScholarIcon className="w-4 h-4" />
-            </a>
-            <a href={personalInfo.orcid} target="_blank" rel="noreferrer" title="ORCID"
-              className="text-white/25 hover:text-white/60 transition-colors">
-              <OrcidIcon className="w-4 h-4" />
-            </a>
-            <a href={personalInfo.huggingface} target="_blank" rel="noreferrer" title="Hugging Face"
-              className="text-white/25 hover:text-white/60 transition-colors">
-              <HuggingFaceIcon className="w-4 h-4" />
-            </a>
+        <Section id="publications" label={t.sections.research}>
+          <div>
+            {publications.map((pub, i) => (
+              <PublicationEntry key={pub.id} pub={pub} index={i} />
+            ))}
           </div>
-        </div>
+        </Section>
+
+        <Section id="background" label={t.sections.background}>
+          <Timeline
+            education={localizedEducation}
+            experience={localizedExperience}
+            awards={localizedAwards}
+            isZh={isZh}
+          />
+        </Section>
+
+        <Section id="skills" label={t.sections.skills}>
+          <div className="skills">
+            {[skills.programming, skills.stack, skills.viz].map(group => (
+              <ul key={group[0]}>{group.map(item => <li key={item}>{item}</li>)}</ul>
+            ))}
+          </div>
+        </Section>
+      </main>
+      <footer className="wrap">
+        <p>© 2026 {personalInfo.name}</p>
+        <ContactLinks />
       </footer>
-    </div>
+    </MotionConfig>
   );
 }

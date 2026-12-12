@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, X } from 'lucide-react';
 import { HarvardShield } from './Icons';
 
 interface NavProps {
@@ -8,52 +9,78 @@ interface NavProps {
 }
 
 export default function Nav({ language, onToggleLanguage, navItems }: NavProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('#about');
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const zh = language === 'zh';
 
   useEffect(() => {
-    const handler = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
+    const sections = Array.from(document.querySelectorAll('main > section'));
+    const progress = header.current?.querySelector<HTMLElement>('.progress-line');
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const fraction = max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0;
+      if (progress) progress.style.transform = `scaleX(${fraction})`;
+      const current = sections.filter(s => s.getBoundingClientRect().top < innerHeight * .31);
+      const last = fraction >= .999 ? sections.at(-1) : current.at(-1);
+      setActive('#' + (last?.id ?? 'about'));
+    };
+    const update = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => { if (!header.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(false); menuButton.current?.focus(); }
+    };
+    const close = () => setOpen(false);
+    const wide = matchMedia('(min-width: 761px)');
+    wide.addEventListener('change', close);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', esc);
+    return () => {
+      wide.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-[#0a0a0a]/90 backdrop-blur-sm border-b border-white/5'
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
-        <a href="#" className="flex items-center" aria-label="Home">
-          <HarvardShield className="h-7 w-auto opacity-85 hover:opacity-100 transition-opacity" />
+    <header ref={header} className="masthead">
+      <div className="progress-line" aria-hidden="true" />
+      <div className="wrap bar">
+        <a className="crest" href="#about" aria-label={zh ? '首页' : 'Home'} onClick={() => setOpen(false)}>
+          <HarvardShield className="h-8 w-auto" />
         </a>
-
-        <nav className="hidden md:flex items-center gap-8">
-          {navItems.map(item => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="font-mono text-[11px] tracking-widest text-white/40 hover:text-white/80 transition-colors uppercase"
-            >
-              {item.label}
-            </a>
-          ))}
-          <button
-            onClick={onToggleLanguage}
-            className="font-mono text-[11px] text-white/30 hover:text-white/60 transition-colors tracking-widest"
-          >
-            {language === 'en' ? 'ZH' : 'EN'}
-          </button>
-        </nav>
-
-        {/* Mobile: language toggle only */}
-        <button
-          onClick={onToggleLanguage}
-          className="md:hidden font-mono text-[11px] text-white/30 hover:text-white/60 transition-colors tracking-widest"
-        >
-          {language === 'en' ? 'ZH' : 'EN'}
+        <button ref={menuButton} className="menu-toggle" onClick={() => setOpen(v => !v)}
+          aria-expanded={open} aria-controls="site-nav" aria-label={zh ? '导航' : 'Navigation'}>
+          {open ? <X size={22} /> : <Menu size={22} />}
         </button>
+        <nav id="site-nav" className={open ? 'open' : ''}>
+          {navItems.map(item => (
+            <a key={item.href} href={item.href} onClick={() => setOpen(false)}
+              aria-current={item.href === active ? 'location' : undefined}>{item.label}</a>
+          ))}
+        </nav>
+        <button className="locale" onClick={onToggleLanguage}
+          aria-label={zh ? 'Switch to English' : '切换至中文'}>{zh ? 'EN' : 'ZH'}</button>
       </div>
     </header>
   );

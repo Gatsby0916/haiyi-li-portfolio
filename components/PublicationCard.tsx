@@ -1,142 +1,56 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Publication } from '../types';
+import { personalInfo } from '../data';
 
-interface PublicationEntryProps {
-  pub: Publication;
-  index: number;
-}
-
-export default function PublicationEntry({ pub, index }: PublicationEntryProps) {
+export default function PublicationEntry({ pub, index }: {pub: Publication; index: number}) {
   const [expanded, setExpanded] = useState(false);
-  const [hovered, setHovered] = useState(false);
-
+  const summaryId = 'summary-' + pub.id;
+  const links = [
+    ['Paper', pub.links?.doi],
+    ['arXiv', pub.showArxiv && pub.links?.arxiv],
+    ['Paper', pub.links?.pdf],
+    ['Code', pub.links?.code],
+  ] as const;
   return (
-    <div
-      className="relative py-8 border-b border-white/8 first:border-t first:border-white/8 transition-colors duration-300"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      {/* Left accent bar */}
-      <motion.div
-        className="absolute left-0 top-0 bottom-0 w-px bg-white/40 origin-top"
-        initial={{ scaleY: 0, opacity: 0 }}
-        animate={{ scaleY: hovered ? 1 : 0, opacity: hovered ? 1 : 0 }}
-        transition={{ duration: 0.25, ease: 'easeOut' }}
-      />
-
-      <div className="flex gap-6 items-start">
-        <span className="font-mono text-sm text-white/25 w-8 shrink-0 pt-[3px]">
-          [{String(index + 1).padStart(2, '0')}]
-        </span>
-
-        <div className="flex-1 min-w-0">
-          <button
-            onClick={() => setExpanded(v => !v)}
-            className="text-left w-full group"
-          >
-            <h3 className="font-serif italic text-2xl text-white/85 group-hover:text-white transition-colors leading-snug">
-              {pub.title}
-            </h3>
+    <article id={'publication-' + pub.id} className="paper-entry" lang="en">
+      <span className="number" aria-hidden="true">[{String(index + 1).padStart(2, '0')}]</span>
+      <div>
+        <h3>
+          <button type="button" aria-expanded={expanded} aria-controls={summaryId} onClick={() => setExpanded(v => !v)}>
+            {pub.title}
+            <Plus size={20} aria-hidden="true" />
           </button>
-
-          <p className="font-sans text-sm text-white/45 mt-2.5 leading-relaxed">
-            {pub.authors.map((author, i) => (
-              <span key={i}>
-                {i > 0 && <span className="text-white/20">, </span>}
-                <span className={author === 'Haiyi Li' ? 'text-white/85 font-semibold' : ''}>
-                  {author}
-                </span>
-              </span>
-            ))}
-          </p>
-
-          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 mt-2.5">
-            <span className="font-mono text-xs text-white/40">{pub.venue}</span>
-            {pub.status !== 'Accepted' && pub.status !== 'Published' && (
-              <>
-                <span className="font-mono text-xs text-white/20">·</span>
-                <span className="font-mono text-xs text-white/40">{pub.status}</span>
-              </>
-            )}
-            <span className="font-mono text-xs text-white/20">·</span>
-            <span className="font-mono text-xs text-white/40">{pub.year}</span>
-            {pub.links?.doi && (
-              <>
-                <span className="font-mono text-xs text-white/20">·</span>
-                <a
-                  href={pub.links.doi}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={e => e.stopPropagation()}
-                  className="font-mono text-xs text-white/45 hover:text-white/75 transition-colors"
-                >
-                  ↗ Paper
-                </a>
-              </>
-            )}
-            {pub.showArxiv && pub.links?.arxiv && (
-              <>
-                <span className="font-mono text-xs text-white/20">·</span>
-                <a
-                  href={pub.links.arxiv}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={e => e.stopPropagation()}
-                  className="font-mono text-xs text-white/45 hover:text-white/75 transition-colors"
-                >
-                  ↗ arXiv
-                </a>
-              </>
-            )}
-            {pub.links?.pdf && (
-              <>
-                <span className="font-mono text-xs text-white/20">·</span>
-                <a
-                  href={pub.links.pdf}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={e => e.stopPropagation()}
-                  className="font-mono text-xs text-white/45 hover:text-white/75 transition-colors"
-                >
-                  ↗ Paper
-                </a>
-              </>
-            )}
-            {pub.links?.code && (
-              <>
-                <span className="font-mono text-xs text-white/20">·</span>
-                <a
-                  href={pub.links.code}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={e => e.stopPropagation()}
-                  className="font-mono text-xs text-white/45 hover:text-white/75 transition-colors"
-                >
-                  ↗ Code
-                </a>
-              </>
-            )}
-          </div>
-
-          <AnimatePresence>
+        </h3>
+        <p className="authors">
+          {pub.authors.map((author, i) => (
+            <span key={author}>
+              {i > 0 && ', '}
+              {author === personalInfo.name ? <strong>{author}</strong> : author}
+            </span>
+          ))}
+        </p>
+        <div className="venue">
+          <span>{pub.venue}</span>
+          {pub.status !== 'Accepted' && pub.status !== 'Published' && <span>{pub.status}</span>}
+          <span>{pub.year}</span>
+          {links.map(([label, url]) => url && (
+            <a key={url} href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={14} aria-hidden /></a>
+          ))}
+        </div>
+        <div id={summaryId}>
+          <AnimatePresence initial={false}>
             {expanded && (
-              <motion.div
-                key="desc"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.22, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <p className="font-sans text-[0.95rem] text-white/50 mt-5 leading-relaxed">
-                  {pub.description}
-                </p>
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }} transition={{ duration: .24, ease: 'easeOut' }}
+                className="overflow-hidden">
+                <p className="summary">{pub.description}</p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
