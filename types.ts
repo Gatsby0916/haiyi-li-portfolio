@@ -2,6 +2,7 @@ export interface Publication {
   id: string;
   title: string;
   authors: string[];
+  citationCount?: number;
   venue: string;
   status: 'Preprint' | 'Published' | 'Under Review' | 'Submitted' | 'Conditionally Accepted' | 'Accepted';
   year: string;

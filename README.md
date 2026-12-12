@@ -23,6 +23,8 @@ npm run deploy    # Build + publish to GitHub Pages
 - Education, experience, awards
 - Skills
 
+Publications use an OpenAlex citation snapshot in `data.ts`. To refresh the order, update `citationCount` from the linked records and revise the snapshot date. Ties keep source order and unverified entries follow the ranked list. Counts are not shown on the page.
+
 Chinese translations for structured data live in `educationZh`, `experienceZh`, `awardsZh` at the top of `App.tsx`. The `aboutTextZh` prose string is also in `App.tsx`.
 
 ## Stack

@@ -71,6 +71,12 @@ console.log(`PASS alumniOf: ${person.alumniOf.map(({ name }) => name).join(', ')
 
 const articles = structuredData['@graph'].filter((node) => node['@type'] === 'ScholarlyArticle');
 assert.equal(articles.length, publications.length);
+assert.deepEqual(articles.map(article => article.headline), publications.map(p => p.title));
+for (const [i, { citationCount: n }] of publications.entries()) {
+  if (n === undefined) continue;
+  assert.ok(Number.isSafeInteger(n) && n >= 0, 'Invalid citation count');
+  if (i > 0) assert.ok((publications[i - 1].citationCount ?? -1) >= n, 'Check citation ordering');
+}
 for (const publication of publications) {
   const article = articles.find(({ headline }) => headline === publication.title);
   assert.ok(article, `Missing article: ${publication.title}`);

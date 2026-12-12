@@ -16,9 +16,12 @@ export const personalInfo = {
   about: `My interests include 3D Gaussian Splatting, applied mathematics, and human–AI interaction.`
 };
 
-export const publications: Publication[] = [
+// OpenAlex cited_by_count, checked 2026-12-12. One record per work,
+// including both the publisher and arXiv versions when merged.
+const papers: Publication[] = [
   {
     id: "momentum-first-exit-2026",
+    citationCount: 0, // https://openalex.org/W7223023757
     title: "Sampling and Curvature in First-Exit Comparisons for Momentum SGD",
     authors: ["Haiyi Li"],
     venue: "arXiv preprint · arXiv:2610.25191",
@@ -31,6 +34,7 @@ export const publications: Publication[] = [
   },
   {
     id: "ougs-2026",
+    citationCount: 15, // https://openalex.org/W7160121345
     title: "OUGS: Active View Selection via Object-aware Uncertainty Estimation in 3DGS",
     authors: ["Haiyi Li", "Qi Chen", "Denis Kalkofen", "Hsiang-Ting Chen"],
     venue: "Eurographics 2026 · Computer Graphics Forum",
@@ -43,6 +47,7 @@ export const publications: Publication[] = [
   },
   {
     id: "chi-2026-whofails",
+    citationCount: 3, // https://openalex.org/W7153792188
     title: "Who Fails Where? LLM and Human Error Patterns in Endometriosis Ultrasound Report Extraction",
     authors: ["Haiyi Li", "Yutong Li", "Yiheng Chi", "Alison Deslandes", "Mathew Leonardi", "Shay Freger", "Yuan Zhang", "Jodie Avery", "M. Louise Hull", "Hsiang-Ting Chen"],
     venue: "CHI 2026 Extended Abstracts",
@@ -55,6 +60,7 @@ export const publications: Publication[] = [
   },
   {
     id: "endoextract-2026",
+    citationCount: 3, // https://openalex.org/W7167049940
     title: "EndoExtract: Co-Designing Structured Text Extraction from Endometriosis Ultrasound Reports",
     authors: ["Haiyi Li", "Yiyang Zhao", "Yutong Li", "Alison Deslandes", "Jodie Avery", "Mathew Leonardi", "M. Louise Hull", "Hsiang-Ting Chen"],
     venue: "ACM Interactive Health 2026",
@@ -67,6 +73,7 @@ export const publications: Publication[] = [
   },
   {
     id: "sensed-not-told-2026",
+    citationCount: 0, // https://openalex.org/W7225655840
     title: "Sensed but Not Told: Hidden Physiological Adaptation Shapes LLM Persuasion",
     authors: ["Xiaoyan Wei", "Yutong Qu", "Yutong Li", "Haiyi Li", "Wei Emma Zhang", "Hsiang-Ting Chen"],
     venue: "arXiv preprint · arXiv:2611.09394",
@@ -78,6 +85,11 @@ export const publications: Publication[] = [
     links: { arxiv: "https://arxiv.org/abs/2611.09394", pdf: "https://arxiv.org/pdf/2611.09394" }
   }
 ];
+
+// Stable sort preserves editorial order on ties. Unchecked papers come last.
+export const publications = [...papers].sort(
+  (a, b) => (b.citationCount ?? -1) - (a.citationCount ?? -1)
+);
 
 export const education: Education[] = [
   {
